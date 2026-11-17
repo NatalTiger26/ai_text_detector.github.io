@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Text Detector | Neural & Stylometric Detection System</title>
+  <meta name="description" content="State-of-the-art AI text detector combining fine-tuned transformer representations with stylometric and entropy heuristics.">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <h1>AI Text Detector</h1>
+      <p class="subtitle">
+        A dual-engine detection system combining fine-tuned transformer representations with statistical stylometrics, burstiness analysis, and lexical entropy.
+      </p>
+      <div class="badges">
+        <span class="badge primary">★ 99.7% Val Accuracy</span>
+        <span class="badge">ROC-AUC: 0.9973</span>
+        <span class="badge">F1-Score: 0.9967</span>
+        <span class="badge">Python 3.9+</span>
+        <span class="badge">MIT License</span>
+      </div>
+    </header>
+
+    <!-- Interactive Analyzer -->
+    <main>
+      <div class="layout-grid">
+        <!-- Input Column -->
+        <section class="card" aria-label="Text Input Panel">
+          <div class="card-title">
+            <span>Input Text</span>
+            <div class="sample-buttons">
+              <button id="btn-sample-ai" class="btn-sm" type="button">Sample AI</button>
+              <button id="btn-sample-human" class="btn-sm" type="button">Sample Human</button>
+            </div>
+          </div>
+          <textarea id="input-text" placeholder="Type or paste any text to evaluate (minimum 10 words recommended)..." spellcheck="true"></textarea>
+          <div class="input-footer">
+            <span id="char-counter" class="char-counter">0 words · 0 chars</span>
+            <button id="btn-analyze" class="btn-primary" type="button">Analyze Text</button>
+          </div>
+        </section>
+
+        <!-- Detection Results Column -->
+        <section class="card" aria-label="Detection Results Panel">
+          <div class="card-title">
+            <span>Analysis Verdict</span>
+            <span class="badge">Live Heuristics</span>
+          </div>
+
+          <!-- Verdict Banner -->
+          <div id="verdict-banner" class="verdict-banner mixed">
+            <h2 id="verdict-title">Analyzing...</h2>
+            <p id="verdict-desc">Evaluating sentence patterns and token variance.</p>
+          </div>
+
+          <!-- Probability Meters -->
+          <div class="metric-row">
+            <div class="metric-box">
+              <div class="label">AI Probability</div>
+              <div id="ai-prob-value" class="value">--%</div>
+            </div>
+            <div class="metric-box">
+              <div class="label">Human Probability</div>
+              <div id="human-prob-value" class="value">--%</div>
+            </div>
+          </div>
+
+          <!-- Stylometric Breakdown -->
+          <table class="feature-table">
+            <thead>
+              <tr>
+                <th>Linguistic Metric</th>
+                <th>Measured Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Burstiness (Length CV)</td>
+                <td id="burstiness-value">--</td>
+              </tr>
+              <tr>
+                <td>Lexical Diversity (TTR)</td>
+                <td id="ttr-value">--</td>
+              </tr>
+              <tr>
+                <td>Shannon Entropy</td>
+                <td id="entropy-value">--</td>
+              </tr>
+              <tr>
+                <td>Word Count</td>
+                <td id="stat-words">--</td>
+              </tr>
+              <tr>
+                <td>Sentence Count</td>
+                <td id="stat-sentences">--</td>
+              </tr>
+              <tr>
+                <td>Avg Sentence Length</td>
+                <td id="stat-avg-len">--</td>
+              </tr>
+              <tr>
+                <td>Bigram Repetition Rate</td>
+                <td id="stat-bigram-rep">--</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Sentence Granularity Heatmap -->
+          <div class="sentence-view">
+            <h4>Sentence Attribution Heatmap (Green = Human / Red = AI):</h4>
+            <div id="sentence-list"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Technical Architecture & Methodology -->
+      <section class="doc-section">
+        <h2>Methodology & Architecture</h2>
+        <p>
+          Distinguishing human-authored text from large language model (LLM) outputs requires capturing both macro-level syntactic consistency and micro-level contextual token dynamics. While human prose exhibits organic irregularities, idiosyncratic cadence, and bursty length variations, autoregressive language models produce statistically uniform sentences with predictable n-gram transitions.
+        </p>
+        <p>
+          This project implements a calibrated ensemble architecture:
+        </p>
+        <ol style="margin-left: 1.5rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          <li><strong>Deep Transformer Representation:</strong> Fine-tuned <code>bert-base-uncased</code> backbone with sequence classification head trained on multi-source datasets (Kaggle LLM Detection Challenge & Hugging Face synthetic corpora).</li>
+          <li><strong>Statistical Stylometrics:</strong> Coefficient of variation in sentence length (burstiness), unigram Shannon entropy, type-token ratio (TTR), and bigram repetition rate.</li>
+          <li><strong>Sentence-Level Attribution:</strong> Granular segment scoring enabling localized provenance inspection within long-form documents.</li>
+        </ol>
+      </section>
+
+      <!-- Empirical Benchmarks -->
+      <section class="doc-section">
+        <h2>Empirical Benchmarks & Training Results</h2>
+        <p>
+          The core BERT model was fine-tuned across 10 epochs using AdamW optimization (learning rate 2e-5) on a balanced corpus of human-written essays and LLM-generated counterparts. Below are the recorded evaluation metrics on held-out validation sets:
+        </p>
+        <table class="benchmark-table">
+          <thead>
+            <tr>
+              <th>Epoch</th>
+              <th>Train Loss</th>
+              <th>Train Acc (%)</th>
+              <th>Val Loss</th>
+              <th>Val Acc (%)</th>
+              <th>ROC-AUC</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1-Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>0.0024</td>
+              <td>98.55%</td>
+              <td>0.0013</td>
+              <td>97.12%</td>
+              <td>0.9763</td>
+              <td>0.9315</td>
+              <td>0.9973</td>
+              <td>0.9633</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>0.0008</td>
+              <td>99.58%</td>
+              <td>0.0006</td>
+              <td>98.92%</td>
+              <td>0.9907</td>
+              <td>0.9750</td>
+              <td>0.9970</td>
+              <td>0.9859</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>0.0005</td>
+              <td>99.77%</td>
+              <td>0.0006</td>
+              <td>98.77%</td>
+              <td>0.9897</td>
+              <td>0.9704</td>
+              <td>0.9979</td>
+              <td>0.9839</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>0.0003</td>
+              <td>99.78%</td>
+              <td>0.0004</td>
+              <td>99.11%</td>
+              <td>0.9922</td>
+              <td>0.9798</td>
+              <td>0.9970</td>
+              <td>0.9883</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>0.0002</td>
+              <td>99.83%</td>
+              <td>0.0002</td>
+              <td>99.65%</td>
+              <td>0.9965</td>
+              <td>0.9947</td>
+              <td>0.9962</td>
+              <td>0.9954</td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td>0.0002</td>
+              <td>99.85%</td>
+              <td>0.0003</td>
+              <td>99.55%</td>
+              <td>0.9955</td>
+              <td>0.9930</td>
+              <td>0.9952</td>
+              <td>0.9941</td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td>0.0002</td>
+              <td>99.85%</td>
+              <td>0.0002</td>
+              <td>99.56%</td>
+              <td>0.9943</td>
+              <td>0.9996</td>
+              <td>0.9888</td>
+              <td>0.9942</td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <td>0.0001</td>
+              <td>99.94%</td>
+              <td>0.0002</td>
+              <td><strong>99.75%</strong></td>
+              <td>0.9970</td>
+              <td><strong>0.9983</strong></td>
+              <td>0.9950</td>
+              <td><strong>0.9967</strong></td>
+            </tr>
+            <tr>
+              <td>9</td>
+              <td>0.0000</td>
+              <td>99.98%</td>
+              <td>0.0002</td>
+              <td>99.74%</td>
+              <td><strong>0.9973</strong></td>
+              <td>0.9962</td>
+              <td>0.9970</td>
+              <td>0.9966</td>
+            </tr>
+            <tr>
+              <td>10</td>
+              <td>0.0002</td>
+              <td>99.88%</td>
+              <td>0.0002</td>
+              <td>99.66%</td>
+              <td>0.9966</td>
+              <td>0.9943</td>
+              <td>0.9968</td>
+              <td>0.9955</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Quickstart Section -->
+      <section class="doc-section">
+        <h2>Quickstart: Python Package & CLI</h2>
+        <h3>1. Installation</h3>
+        <pre><code># Clone repository
+git clone https://github.com/NatalTiger26/ai_text_detector.github.io.git
+cd ai_text_detector.github.io
+
+# Install package in editable mode
+pip install -e .</code></pre>
+
+        <h3>2. Command-Line Usage</h3>
+        <pre><code># Analyze direct text string
+python -m ai_text_detector.cli "Sample essay or article text here..."
+
+# Analyze a text file with structured JSON output
+python -m ai_text_detector.cli --file essay.txt --json --threshold 0.55</code></pre>
+
+        <h3>3. Python API</h3>
+        <pre><code>from ai_text_detector import analyze_text
+
+result = analyze_text("In modern natural language processing, transformers excel...")
+print(f"Verdict: {result.verdict}")
+print(f"AI Probability: {result.ai_probability:.2%}")
+print(f"Burstiness: {result.stylometrics.burstiness:.4f}")</code></pre>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <p>
+        AI Text Detector · Developed by <a href="https://github.com/NatalTiger26" target="_blank" rel="noopener">NatalTiger26</a> · Licensed under MIT.
+      </p>
+      <p style="margin-top: 0.35rem; font-size: 0.8rem;">
+        Note: Historical exploratory notebooks and raw training runs are documented in the <a href="archive/">archive/</a> directory.
+      </p>
+    </footer>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

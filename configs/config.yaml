@@ -1,0 +1,26 @@
+# AI Text Detector Configuration
+
+model:
+  name: "bert-base-uncased"
+  max_length: 128
+  num_labels: 2
+  dropout_prob: 0.2
+  device: "auto"  # 'auto', 'cuda', 'mps', or 'cpu'
+
+detection:
+  decision_threshold: 0.50
+  ensemble:
+    enabled: true
+    transformer_weight: 0.70
+    stylometric_weight: 0.30
+
+stylometrics:
+  min_tokens_required: 10
+  sentence_delimiters: [".", "!", "?"]
+  burstiness_scale: 1.0
+  entropy_base: 2.0
+
+ui:
+  theme: "system"
+  enable_realtime_analysis: true
+  max_char_limit: 10000
