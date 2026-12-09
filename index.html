@@ -68,6 +68,8 @@
         <li><strong>It does much worse on unfamiliar text.</strong> On its own validation split it scored very highly.
           On a separate public corpus it was never trained on, accuracy fell to <strong>67.3%</strong> (precision 0.65, recall 0.91),
           so it flags a lot of human writing as AI.</li>
+        <li><strong>The scores are not calibrated.</strong> The model usually outputs close to 0% or 100%, even when it is wrong.
+          For example, a plainly written human paragraph in a formal register scored over 99% AI. It mostly separates informal writing from clean, polished prose.</li>
         <li><strong>A probability is not proof.</strong> Do not use this alone to accuse anyone of using AI.
           Short texts, non-native English, formal or formulaic writing, and lightly edited AI text are all unreliable cases.</li>
       </ul>

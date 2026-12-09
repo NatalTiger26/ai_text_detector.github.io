@@ -94,6 +94,8 @@ def load_checkpoint(model: CombinedModel, path: Path) -> dict:
     for key in ["epoch", "val_acc", "val_roc_auc", "val_precision", "val_recall", "val_f1"]:
         if key in ckpt:
             val = ckpt[key]
+            if isinstance(val, (list, tuple)):  # per-epoch history: keep the last (saved) epoch
+                val = val[-1]
             val = val.item() if hasattr(val, "item") else val
             meta[key] = float(val) if isinstance(val, (int, float)) else val
     return meta

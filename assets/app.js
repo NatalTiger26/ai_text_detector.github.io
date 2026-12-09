@@ -38,7 +38,11 @@ async function init() {
   ui.run.disabled = false;
 }
 
-function showMetrics(m) {
+function showMetrics(raw) {
+  // The training notebook stores each metric as a per-epoch list. The saved
+  // weights are from the last epoch, so report the last entry.
+  const m = {};
+  for (const [k, v] of Object.entries(raw)) m[k] = Array.isArray(v) ? v[v.length - 1] : v;
   const pct = (v) => (v > 1 ? v : v * 100).toFixed(1) + "%";
   const num = (v) => Number(v).toFixed(3);
   if (m.val_acc != null) $("m-acc").textContent = pct(m.val_acc);
@@ -157,11 +161,12 @@ function wordCount(s) {
 }
 
 function verdictText(p) {
-  if (p >= 0.9) return "The model is fairly confident this reads as AI-generated.";
-  if (p >= 0.6) return "Leans AI-generated, but not strongly.";
-  if (p > 0.4) return "Uncertain. The model cannot tell either way.";
-  if (p > 0.1) return "Leans human-written, but not strongly.";
-  return "The model is fairly confident this reads as human-written.";
+  // Describes the score, not certainty: this model's scores are not calibrated.
+  if (p >= 0.9) return "Scores as strongly AI-like.";
+  if (p >= 0.6) return "Leans AI-like.";
+  if (p > 0.4) return "No clear lean either way.";
+  if (p > 0.1) return "Leans human-like.";
+  return "Scores as strongly human-like.";
 }
 
 async function onRun() {
@@ -187,7 +192,7 @@ async function onRun() {
 
 function showResult({ pAI, used, totalTokens }, words) {
   const pct = Math.round(pAI * 1000) / 10;
-  ui.prob.textContent = `${pct}%`;
+  ui.prob.textContent = pAI > 0.999 ? ">99.9%" : pAI < 0.001 ? "<0.1%" : `${pct}%`;
   ui.meterFill.style.width = `${pAI * 100}%`;
   ui.verdict.textContent = verdictText(pAI);
   const notes = [];
