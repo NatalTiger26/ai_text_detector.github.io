@@ -1,7 +1,7 @@
 {
   "is_test_model": false,
   "exported": "2026-12-10",
-  "max_length": 128,
+  "max_length": 400,
   "labels": {
     "0": "human",
     "1": "ai"

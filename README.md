@@ -10,7 +10,7 @@ caches it, and runs it locally with [ONNX Runtime Web](https://onnxruntime.ai/).
 
 - `bert-base-uncased` encoder, fine-tuned end to end
 - MLP head on the [CLS] vector: 768 → 512 → 256 → 128 → 2, with batch norm and ReLU
-- Input truncated to 128 tokens, so only about the first 95 words are read
+- Input truncated to 400 tokens, so only about the first 300 words are read
 - Class 1 = AI-generated
 
 Training data, training code and evaluation notebooks are in the

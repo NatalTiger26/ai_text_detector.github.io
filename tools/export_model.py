@@ -2,7 +2,7 @@
 
 Source model: https://github.com/NatalTiger26/LLM-Text-Detection
 (bert-base-uncased encoder + 4-layer MLP head on the [CLS] vector, 2 classes,
-class 1 = AI-generated, inputs truncated to 128 tokens).
+class 1 = AI-generated, inputs truncated to 400 tokens).
 
 What this script does:
   1. Rebuilds the exact CombinedModel architecture from the training notebook.
@@ -37,7 +37,7 @@ import torch
 from torch import nn
 from transformers import BertConfig, BertModel
 
-MAX_LEN = 128
+MAX_LEN = 400  # MAX_LEN in the training notebook
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -130,7 +130,7 @@ def parity_check(model, fp32_path: Path, int8_path: Path, seed: int = 0) -> dict
     import onnxruntime as ort
     rng = np.random.default_rng(seed)
     batch = []
-    for length in [8, 32, 64, 128, 128, 100, 20, 128]:
+    for length in [8, 32, 64, 128, 400, 300, 20, 400]:
         ids = np.zeros(MAX_LEN, dtype=np.int64)
         ids[0], ids[length - 1] = 101, 102  # [CLS] ... [SEP]
         ids[1:length - 1] = rng.integers(1000, 30000, length - 2)

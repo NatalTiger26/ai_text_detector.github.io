@@ -126,10 +126,10 @@ function setProgress(frac, label) {
 
 // ---------- inference ----------
 
-// Matches the training notebook: encode_plus(max_length=128, padding to 128,
-// truncation keeps [CLS] + the first 126 word pieces + [SEP]).
+// Matches the training notebook: encode_plus(max_length=400, padding to 400,
+// truncation keeps [CLS] + the first 398 word pieces + [SEP]).
 function encode(text) {
-  const maxLen = manifest.max_length || 128;
+  const maxLen = manifest.max_length || 400;
   const enc = tokenizer.encode(text);
   let ids = enc.ids;
   const totalTokens = ids.length;
@@ -207,7 +207,7 @@ function showResult({ pAI, used, totalTokens }, words) {
 
 ui.input.addEventListener("input", () => {
   const w = wordCount(ui.input.value);
-  ui.counter.textContent = `${w} word${w === 1 ? "" : "s"}` + (w > 95 ? " (only about the first 95 are read)" : "");
+  ui.counter.textContent = `${w} word${w === 1 ? "" : "s"}` + (w > 300 ? " (only about the first 300 are read)" : "");
 });
 ui.clear.addEventListener("click", () => {
   ui.input.value = "";
