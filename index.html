@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Text Detector</title>
+  <meta name="description" content="A fine-tuned BERT model that estimates whether text was written by a person or a language model. Runs entirely in your browser.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "onnxruntime-web": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.mjs",
+      "@huggingface/tokenizers": "https://cdn.jsdelivr.net/npm/@huggingface/tokenizers@0.2.0/dist/tokenizers.mjs"
+    }
+  }
+  </script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>AI Text Detector</h1>
+      <p class="lede">
+        Paste some text and a fine-tuned BERT model estimates how likely it is that a language model wrote it.
+        The model runs in your browser. Your text is never sent anywhere.
+      </p>
+    </header>
+
+    <div id="test-banner" class="banner warn" hidden>
+      This deployment is running a <strong>test model with random weights</strong>. Its outputs are meaningless.
+      The trained model has not been added yet.
+    </div>
+    <div id="missing-banner" class="banner warn" hidden>
+      The model files are not available on this site yet, so the detector cannot run.
+    </div>
+
+    <section class="card">
+      <label for="input" class="label">Text to check</label>
+      <textarea id="input" rows="10" placeholder="Paste a paragraph or more of English text here."></textarea>
+      <div class="row">
+        <span id="counter" class="muted">0 words</span>
+        <span class="spacer"></span>
+        <button id="clear" class="ghost" type="button">Clear</button>
+        <button id="run" type="button" disabled>Analyse</button>
+      </div>
+      <div id="progress" class="progress" hidden>
+        <div class="progress-label" id="progress-label">Downloading model</div>
+        <div class="bar"><div id="progress-fill" class="fill"></div></div>
+      </div>
+      <p id="error" class="error" hidden></p>
+    </section>
+
+    <section id="result" class="card" hidden>
+      <div class="result-head">
+        <span class="label">Estimated probability the text is AI-generated</span>
+        <span id="prob" class="prob">--</span>
+      </div>
+      <div class="meter"><div id="meter-fill" class="meter-fill"></div><div class="meter-mid"></div></div>
+      <div class="meter-scale"><span>Human-written</span><span>AI-generated</span></div>
+      <p id="verdict" class="verdict"></p>
+      <p id="coverage" class="muted small"></p>
+    </section>
+
+    <section class="card notes">
+      <h2>Read this before trusting a result</h2>
+      <ul>
+        <li><strong>Only the first 128 tokens are read.</strong> That is roughly the first 90 to 100 words. Anything after that is ignored.</li>
+        <li><strong>It does much worse on unfamiliar text.</strong> On its own validation split it scored very highly.
+          On a separate public corpus it was never trained on, accuracy fell to <strong>67.3%</strong> (precision 0.65, recall 0.91),
+          so it flags a lot of human writing as AI.</li>
+        <li><strong>A probability is not proof.</strong> Do not use this alone to accuse anyone of using AI.
+          Short texts, non-native English, formal or formulaic writing, and lightly edited AI text are all unreliable cases.</li>
+      </ul>
+    </section>
+
+    <section class="card notes">
+      <h2>About the model</h2>
+      <p>
+        A <code>bert-base-uncased</code> encoder, fine-tuned end to end, with a four-layer MLP head
+        (768 → 512 → 256 → 128 → 2, batch norm and ReLU) on the [CLS] vector.
+        Training data was the essay data from the Kaggle
+        <a href="https://www.kaggle.com/competitions/llm-detect-ai-generated-text/">LLM - Detect AI Generated Text</a>
+        competition plus <a href="https://huggingface.co/datasets/dmitva/human_ai_generated_text">dmitva/human_ai_generated_text</a>.
+      </p>
+      <table class="metrics">
+        <thead><tr><th>Evaluation</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
+        <tbody>
+          <tr><td>Validation split (same distribution as training)<span id="epoch-note"></span></td>
+            <td id="m-acc">--</td><td id="m-prec">--</td><td id="m-rec">--</td><td id="m-f1">--</td></tr>
+          <tr><td>Held-out corpus (human-vs-llm-text-corpus)</td><td>67.3%</td><td>0.647</td><td>0.912</td><td>0.757</td></tr>
+        </tbody>
+      </table>
+      <p class="muted small">
+        The browser version uses an int8-quantized copy of the trained weights, so its probabilities can differ slightly from the original PyTorch model.
+        Training code and notebooks: <a href="https://github.com/NatalTiger26/LLM-Text-Detection">NatalTiger26/LLM-Text-Detection</a>.
+      </p>
+    </section>
+
+    <footer class="muted small">
+      Built by <a href="https://github.com/NatalTiger26">Ajay Sharma</a>.
+      Inference with <a href="https://onnxruntime.ai/">ONNX Runtime Web</a>.
+    </footer>
+  </main>
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>
